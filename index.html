@@ -23,7 +23,7 @@ const n = (v, d = 1) => v.toLocaleString("ru-RU", { maximumFractionDigits: d }),
 // Данные приходят с площадок, поэтому выводим их только как текст
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k != null && k !== "")); return e; };
 const num = (id, d) => { const v = Number($(id).value.replace(/\s/g, "").replace(",", ".")); return $(id).value.trim() && v >= 0 ? v : d; };
-let view = "fit";
+let view = ""; // пусто: первая вкладка, где есть лоты
 function bucket(m, tons, sum) {
   if ((m.sum != null && m.sum < sum) || (!m.unknown && m.tons < tons)) return "small";
   const sure = m.items.filter((i) => i.kind !== "maybe").reduce((a, i) => a + (i.sum ?? 0), 0);
@@ -40,6 +40,7 @@ function card(l, b) {
 function draw() {
   const kind = $("kind").value, tons = num("tons", 15), sum = num("sum", 180) * 1e6;
   const rows = D.lots.filter((l) => new Date(l.ends_at) > Date.now() && (!kind || l.metal.items.some((i) => i.kind === kind))).map((l) => [l, bucket(l.metal, tons, sum)]);
+  view ||= VIEWS.find(([v]) => rows.some((r) => r[1] === v))?.[0] ?? "fit";
   $("tabs").replaceChildren(...VIEWS.map(([v, name]) => { const b = el("button", "", `${name} ${rows.filter((r) => r[1] === v).length}`); b.type = "button"; b.setAttribute("aria-pressed", v === view); b.onclick = () => { view = v; draw(); }; return b; }));
   const shown = rows.filter((r) => r[1] === view); $("list").replaceChildren(...(shown.length ? shown.map(([l, b]) => card(l, b)) : [el("p", "empty", EMPTY[view])]));
 }

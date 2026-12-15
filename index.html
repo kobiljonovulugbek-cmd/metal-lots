@@ -50,7 +50,7 @@ const low = (t) => (t || "").toLowerCase().replace(/ё/g, "е");
 const ALL = (D.all || []).map((l) => ({ ...l, q: low([l.title, l.number, l.customer, l.region, ...l.goods].join(" ")) }));
 let shown = 50;
 function drawAll() {
-  const words = low($("qa").value).split(/\s+/).filter(Boolean).map((w) => (w.length > 4 ? w.replace(/[аяыиоеуюьй]+$/, "") : w)) // «труба» найдёт и «трубы», «трубопровод», src = $("sa").value, reg = $("ra").value;
+  const words = low($("qa").value).split(/\s+/).filter(Boolean).map((w) => (w.length > 4 ? w.replace(/[аяыиоеуюьй]+$/, "") : w)), src = $("sa").value, reg = $("ra").value; // «труба» найдёт и «трубы», «трубопровод»
   const rows = ALL.filter((l) => new Date(l.ends_at) > Date.now() && (!src || l.source === src) && (!reg || l.region === reg) && words.every((w) => l.q.includes(w)));
   $("ca").textContent = `Найдено: ${n(rows.length, 0)}`;
   $("la").replaceChildren(...(rows.length ? rows.slice(0, shown).map((l) => el("article", "", el("h2", "", l.title), el("p", "small muted", [l.source, l.number && `№ ${l.number}`, l.customer, l.region].filter(Boolean).join(" · ")),
